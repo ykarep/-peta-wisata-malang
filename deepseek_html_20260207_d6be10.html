@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Wisata Interaktif Malang Raya</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-green: #2d8f4d;
+            --secondary-green: #5cb85c;
+            --accent-yellow: #ffd166;
+            --accent-orange: #ff9a5c;
+            --cream-white: #fef9f3;
+            --light-beige: #f5e6d3;
+            --warm-brown: #8b7355;
+            --dark-green: #1a5d3e;
+            --shadow: rgba(139, 115, 85, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--cream-white);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            padding: 1.8rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: relative;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-content h1 {
+            font-size: 2.2rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-content h1 i {
+            color: var(--accent-yellow);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(30deg) scale(1.1);
+        }
+
+        /* Main Content Layout */
+        .main-content {
+            display: flex;
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+
+        /* Sidebar Filter */
+        .sidebar {
+            width: 350px;
+            padding: 1.8rem;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 1.5rem;
+            border: 1px solid var(--light-beige);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+        }
+
+        .sidebar h2 {
+            color: var(--primary-green);
+            margin-bottom: 1.8rem;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-beige);
+        }
+
+        .sidebar h2 i {
+            color: var(--accent-orange);
+        }
+
+        .search-box {
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px 18px 14px 45px;
+            border: 2px solid var(--light-beige);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: var(--cream-white);
+        }
+
+        .search-box input:focus {
+            border-color: var(--secondary-green);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(92, 184, 92, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--warm-brown);
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-section h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            color: var(--dark-green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .filter-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background-color: var(--cream-white);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-option:hover {
+            background-color: var(--light-beige);
+            transform: translateY(-2px);
+        }
+
+        .filter-option input {
+            margin-right: 10px;
+            accent-color: var(--secondary-green);
+        }
+
+        .filter-option label {
+            cursor: pointer;
+            color: var(--warm-brown);
+            font-weight: 500;
+        }
+
+        /* Map Container */
+        .map-container {
+            flex: 1;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px var(--shadow);
+            position: relative;
+            border: 1px solid var(--light-beige);
+        }
+
+        #map {
+            width: 100%;
+            height: 650px;
+            z-index: 1;
+        }
+
+        /* Popup Styles */
+        .leaflet-popup-content {
+            width: 320px !important;
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 12px;
+        }
+
+        .popup-content {
+            padding: 10px;
+        }
+
+        .popup-title {
+            font-size: 1.4rem;
+            color: var(--primary-green);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .popup-category {
+            display: inline-block;
+            background-color: var(--secondary-green);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .popup-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 2px solid var(--light-beige);
+        }
+
+        .popup-description {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            color: var(--warm-brown);
+        }
+
+        .popup-details {
+            margin-bottom: 16px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+
+        .detail-row i {
+            width: 24px;
+            color: var(--accent-orange);
+            margin-right: 10px;
+            margin-top: 2px;
+        }
+
+        .crowd-level {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        .crowd-low {
+            background-color: var(--secondary-green);
+            color: white;
+        }
+
+        .crowd-medium {
+            background-color: var(--accent-yellow);
+            color: #333;
+        }
+
+        .crowd-high {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .popup-rating {
+            color: var(--accent-yellow);
+            font-size: 1.1rem;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Recommendations Section */
+        .recommendations-section {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .section-title {
+            text-align: center;
+            color: var(--primary-green);
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(to right, var(--primary-green), var(--accent-yellow));
+            border-radius: 2px;
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 3rem;
+        }
+
+        .category-btn {
+            background: white;
+            border: 2px solid var(--light-beige);
+            border-radius: 12px;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--warm-brown);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .category-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px var(--shadow);
+            border-color: var(--accent-orange);
+            color: var(--primary-green);
+        }
+
+        .category-btn.active {
+            background-color: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .category-btn i {
+            font-size: 1.3rem;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 2rem;
+        }
+
+        .recommendation-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px var(--shadow);
+            transition: all 0.4s ease;
+            border: 1px solid var(--light-beige);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px var(--shadow);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .card-category {
+            display: inline-block;
+            background-color: var(--light-beige);
+            color: var(--warm-brown);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .card-details {
+            margin-bottom: 20px;
+        }
+
+        .card-detail {
+            display: flex;
+            margin-bottom: 8px;
+            align-items: center;
+            color: var(--warm-brown);
+        }
+
+        .card-detail i {
+            width: 20px;
+            color: var(--accent-orange);
+            margin-right: 10px;
+        }
+
+        .card-button {
+            display: block;
+            width: 100%;
+            background-color: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .card-button:hover {
+            background-color: var(--primary-green);
+            transform: scale(1.03);
+        }
+
+        .card-button i {
+            margin-right: 8px;
+        }
+
+        /* User Information Section */
+        .user-section {
+            max-width: 1400px;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .user-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 2rem;
+        }
+
+        .user-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 6px 20px var(--shadow);
+            transition: all 0.4s ease;
+            border: 1px solid var(--light-beige);
+            text-align: center;
+        }
+
+        .user-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px var(--shadow);
+        }
+
+        .user-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--accent-yellow);
+            margin-bottom: 20px;
+            background-color: var(--light-beige);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary-green);
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .user-name {
+            font-size: 1.5rem;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            display: inline-block;
+            background-color: var(--light-beige);
+            color: var(--warm-brown);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .user-detail {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: center;
+            color: var(--warm-brown);
+        }
+
+        .user-detail i {
+            width: 24px;
+            color: var(--accent-orange);
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, var(--dark-green), var(--primary-green));
+            color: white;
+            padding: 2.5rem 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 1.5rem;
+            padding-right: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer-section p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            background-color: var(--accent-yellow);
+            color: var(--dark-green);
+            transform: translateY(-3px);
+        }
+
+        .footer-button {
+            display: inline-block;
+            background-color: var(--accent-yellow);
+            color: var(--dark-green);
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .footer-button:hover {
+            background-color: white;
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2.5rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1.2rem;
+            }
+            
+            .header-content h1 {
+                font-size: 1.8rem;
+            }
+            
+            #map {
+                height: 500px;
+            }
+            
+            .category-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .category-btn {
+                justify-content: center;
+            }
+            
+            .recommendations-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-content h1 {
+                font-size: 1.5rem;
+            }
+            
+            .sidebar {
+                padding: 1.2rem;
+            }
+            
+            #map {
+                height: 400px;
+            }
+            
+            .section-title {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* Scroll to map button */
+        .scroll-to-map {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--primary-green);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .scroll-to-map:hover {
+            background-color: var(--accent-orange);
+            transform: scale(1.1);
+        }
+
+        /* Hidden class for elements */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-map-marked-alt"></i> Peta Wisata Kota Malang & Batu</h1>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar Filter -->
+            <aside class="sidebar">
+                <h2><i class="fas fa-filter"></i> Filter Wisata</h2>
+                
+                <!-- Search Box -->
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Cari tempat wisata...">
+                </div>
+                
+                <!-- Category Filter -->
+                <div class="filter-section">
+                    <h3><i class="fas fa-tags"></i> Kategori Wisata</h3>
+                    <div class="filter-options" id="categoryFilter">
+                        <!-- Categories will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Popularity Filter -->
+                <div class="filter-section">
+                    <h3><i class="fas fa-users"></i> Tingkat Keramaian</h3>
+                    <div class="filter-options">
+                        <div class="filter-option">
+                            <input type="checkbox" id="crowdLow" class="crowd-filter" value="low" checked>
+                            <label for="crowdLow">Sepi (Hijau)</label>
+                        </div>
+                        <div class="filter-option">
+                            <input type="checkbox" id="crowdMedium" class="crowd-filter" value="medium" checked>
+                            <label for="crowdMedium">Sedang (Kuning)</label>
+                        </div>
+                        <div class="filter-option">
+                            <input type="checkbox" id="crowdHigh" class="crowd-filter" value="high" checked>
+                            <label for="crowdHigh">Ramai (Merah)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <p style="margin-top: 25px; font-size: 0.9rem; color: var(--warm-brown); padding: 12px; background-color: var(--cream-white); border-radius: 8px;">
+                    <i class="fas fa-info-circle"></i> Peta hanya menampilkan destinasi di wilayah Kota Malang dan Kota Batu.
+                </p>
+            </aside>
+            
+            <!-- Map Container -->
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <section class="recommendations-section" id="recommendations">
+            <h2 class="section-title">Pilih Jenis Wisata yang Kamu Inginkan</h2>
+            
+            <div class="category-buttons">
+                <!-- Category buttons will be populated by JavaScript -->
+            </div>
+            
+            <div id="recommendationsContainer">
+                <!-- Recommendations will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- User Information Section -->
+        <section class="user-section" id="userInfo">
+            <h2 class="section-title">Profil Pengembang</h2>
+            
+            <div class="user-cards" id="userCardsContainer">
+                <!-- User cards will be populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Peta Wisata Malang & Batu</h3>
+                    <p>Platform interaktif untuk menemukan destinasi wisata terbaik di Kota Malang dan Kota Batu. Temukan pengalaman wisata yang sesuai dengan minat Anda.</p>
+                    <a href="#recommendations" class="footer-button"><i class="fas fa-compass"></i> Jelajahi Rekomendasi</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Kontak & Dukungan</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> Dinas Pariwisata Kota Malang</p>
+                    <p><i class="fas fa-phone"></i> (0341) 123-4567</p>
+                    <p><i class="fas fa-envelope"></i> info@wisatamalangbatu.id</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Tautan Cepat</h3>
+                    <p><a href="#" style="color: white; text-decoration: none;">Panduan Wisata</a></p>
+                    <p><a href="#" style="color: white; text-decoration: none;">Kalender Event</a></p>
+                    <p><a href="#" style="color: white; text-decoration: none;">Akomodasi</a></p>
+                    <p><a href="#" style="color: white; text-decoration: none;">Transportasi</a></p>
+                </div>
+                
+                <div class="copyright">
+                    <p>&copy; 2023 Peta Wisata Interaktif Malang & Batu. Proyek Pembelajaran - Semua hak dilindungi.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Scroll to Map Button -->
+        <button class="scroll-to-map" id="scrollToMapBtn" title="Scroll ke Peta">
+            <i class="fas fa-map"></i>
+        </button>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Marker Cluster Plugin -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    
+    <script>
+        // Batasan wilayah Malang dan Batu (bounding box)
+        const MALANG_BATU_BOUNDS = [
+            [-8.05, 112.45], // Barat Daya
+            [-7.75, 112.75]  // Timur Laut
+        ];
+
+        // Data tempat wisata Malang dan Batu (tidak termasuk Bromo yang di luar area)
+        const tourismData = [
+            {
+                id: 1,
+                name: "Coban Rondo",
+                category: "wisata alam",
+                lat: -7.9045,
+                lng: 112.4832,
+                image: "https://images.unsplash.com/photo-1579033462043-0f11a7862f7d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Air terjun setinggi 84 meter di kaki Gunung Panderman. Dikelilingi hutan pinus yang asri dengan fasilitas outbound dan berkemah.",
+                ticketPrice: "Rp 25.000 (dewasa), Rp 15.000 (anak)",
+                openingHours: "08:00 - 17:00 (setiap hari)",
+                crowdLevel: "medium",
+                address: "Jl. Coban Rondo, Pandesari, Kec. Pujon, Kabupaten Malang, Jawa Timur",
+                rating: 4.5,
+                reviews: "Air terjun yang sangat indah, cocok untuk melepas penat."
+            },
+            {
+                id: 2,
+                name: "Museum Angkut",
+                category: "wisata edukasi",
+                lat: -7.8716,
+                lng: 112.5255,
+                image: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Museum transportasi terbesar di Asia dengan koleksi kendaraan dari berbagai era dan negara. Terletak di Kota Batu.",
+                ticketPrice: "Rp 100.000 (dewasa), Rp 80.000 (anak)",
+                openingHours: "10:00 - 18:00 (weekday), 10:00 - 19:00 (weekend)",
+                crowdLevel: "high",
+                address: "Jl. Terusan Sultan Agung No.2, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur",
+                rating: 4.7,
+                reviews: "Koleksi lengkap, edukatif untuk anak-anak."
+            },
+            {
+                id: 3,
+                name: "Jatim Park 2",
+                category: "wisata keluarga",
+                lat: -7.8837,
+                lng: 112.5330,
+                image: "https://images.unsplash.com/photo-1598894597312-d7bdebea21d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Taman rekreasi dan edukasi dengan berbagai wahana, museum satwa, dan pertunjukan. Cocok untuk keluarga.",
+                ticketPrice: "Rp 120.000 (weekday), Rp 150.000 (weekend)",
+                openingHours: "09:00 - 18:00 (setiap hari)",
+                crowdLevel: "high",
+                address: "Jl. Raya Oro-Oro Ombo No.9, Kota Batu, Jawa Timur",
+                rating: 4.6,
+                reviews: "Wahana lengkap, cocok untuk liburan keluarga."
+            },
+            {
+                id: 4,
+                name: "Bakso President",
+                category: "wisata kuliner",
+                lat: -7.9797,
+                lng: 112.6304,
+                image: "https://images.unsplash.com/photo-1559314809-2b99056a8c4a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Bakso legendaris Malang dengan racikan spesial. Sudah berdiri sejak tahun 1972 dan terkenal hingga mancanegara.",
+                ticketPrice: "Rp 25.000 - Rp 50.000 per porsi",
+                openingHours: "09:00 - 21:00 (setiap hari)",
+                crowdLevel: "high",
+                address: "Jl. Batanghari No.5, Kec. Kedungkandang, Kota Malang, Jawa Timur",
+                rating: 4.5,
+                reviews: "Bakso terenak di Malang! Kuahnya gurih dan dagingnya lembut."
+            },
+            {
+                id: 5,
+                name: "Kampung Warna-Warni Jodipan",
+                category: "wisata sejarah",
+                lat: -7.9911,
+                lng: 112.6303,
+                image: "https://images.unsplash.com/photo-1588666309990-d68f08e3d4c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Kampung kota yang dihiasi warna-warni cerah. Awalnya untuk revitalisasi, kini menjadi destinasi foto dan wisata kreatif.",
+                ticketPrice: "Gratis (donasi sukarela)",
+                openingHours: "24 jam (disarankan siang hari)",
+                crowdLevel: "medium",
+                address: "Jl. Jodipan, Kec. Blimbing, Kota Malang, Jawa Timur",
+                rating: 4.3,
+                reviews: "Tempat yang colorful, cocok untuk hunting foto."
+            },
+            {
+                id: 6,
+                name: "Kebun Teh Wonosari",
+                category: "agrowisata",
+                lat: -7.9200,
+                lng: 112.5500,
+                image: "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Perkebunan teh seluas 1.200 hektar dengan pemandangan hijau memesona. Menawarkan tour kebun dan tea tasting.",
+                ticketPrice: "Rp 15.000 (masuk), Rp 50.000 (tour)",
+                openingHours: "08:00 - 16:00 (setiap hari)",
+                crowdLevel: "low",
+                address: "Wonosari, Kec. Lawang, Kabupaten Malang, Jawa Timur",
+                rating: 4.4,
+                reviews: "Udara sejuk, pemandangan indah, tehnya segar."
+            },
+            {
+                id: 7,
+                name: "Selecta",
+                category: "wisata alam",
+                lat: -7.8476,
+                lng: 112.5224,
+                image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Taman rekreasi dengan bunga-bunga indah, kolam renang, dan pemandangan Gunung Arjuna. Salah satu wisata tertua di Batu.",
+                ticketPrice: "Rp 40.000 (weekday), Rp 50.000 (weekend)",
+                openingHours: "08:00 - 17:00 (setiap hari)",
+                crowdLevel: "medium",
+                address: "Jl. Raya Selecta No.1, Kota Batu, Jawa Timur",
+                rating: 4.2,
+                reviews: "Bunga-bunga cantik, udara segar, cocok untuk relaksasi."
+            },
+            {
+                id: 8,
+                name: "Alun-Alun Kota Malang",
+                category: "wisata keluarga",
+                lat: -7.9824,
+                lng: 112.6305,
+                image: "https://images.unsplash.com/photo-1554110397-9bac083977c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Pusat kota Malang yang direvitalisasi dengan air mancur menari, taman bermain, dan tempat kuliner. Cocok untuk sore hingga malam.",
+                ticketPrice: "Gratis",
+                openingHours: "24 jam (air mancur 18:00 - 21:00)",
+                crowdLevel: "high",
+                address: "Jl. Merdeka Selatan, Kec. Klojen, Kota Malang, Jawa Timur",
+                rating: 4.6,
+                reviews: "Tempat nongkrong asyik, air mancur menarinya keren!"
+            },
+            {
+                id: 9,
+                name: "Candi Singosari",
+                category: "wisata sejarah",
+                lat: -7.8844,
+                lng: 112.6654,
+                image: "https://images.unsplash.com/photo-1534008897995-27a23e859048?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Candi peninggalan Kerajaan Singhasari dari abad ke-13. Arsitektur khas Jawa Timur dengan relief yang masih terpelihara.",
+                ticketPrice: "Rp 5.000 (dewasa), Rp 3.000 (anak)",
+                openingHours: "07:00 - 17:00 (setiap hari)",
+                crowdLevel: "low",
+                address: "Jl. Kertanegara No.148, Singosari, Kabupaten Malang, Jawa Timur",
+                rating: 4.1,
+                reviews: "Sejarah yang terpelihara, cocok untuk belajar budaya Jawa kuno."
+            },
+            {
+                id: 10,
+                name: "Batu Night Spectacular",
+                category: "hiburan",
+                lat: -7.8703,
+                lng: 112.5287,
+                image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Taman hiburan malam dengan wahana permainan, lampu-lampu indah, dan pertunjukan. Cocok untuk wisata malam keluarga.",
+                ticketPrice: "Rp 35.000 (weekday), Rp 45.000 (weekend)",
+                openingHours: "16:00 - 23:00 (setiap hari)",
+                crowdLevel: "high",
+                address: "Jl. Hayam Wuruk No.1, Kota Batu, Jawa Timur",
+                rating: 4.4,
+                reviews: "Wahana seru, lampu-lampunya indah di malam hari."
+            },
+            {
+                id: 11,
+                name: "Taman Rekreasi Sengkaling",
+                category: "wisata olahraga",
+                lat: -7.9527,
+                lng: 112.6145,
+                image: "https://images.unsplash.com/photo-1549060279-7e168fce7090?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Kolam renang besar dengan berbagai seluncuran dan area olahraga air. Juga ada lapangan untuk futsal dan basket.",
+                ticketPrice: "Rp 30.000 (weekday), Rp 40.000 (weekend)",
+                openingHours: "08:00 - 18:00 (setiap hari)",
+                crowdLevel: "medium",
+                address: "Jl. Raya Mulyoagung No.168, Kec. Dau, Kabupaten Malang, Jawa Timur",
+                rating: 4.0,
+                reviews: "Kolam renang luas, cocok untuk berenang dan olahraga air."
+            },
+            {
+                id: 12,
+                name: "Eco Green Park",
+                category: "wisata edukasi",
+                lat: -7.8820,
+                lng: 112.5300,
+                image: "https://images.unsplash.com/photo-1470114716159-e389f8712fda?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Taman edukasi dengan konsep ramah lingkungan dan konservasi. Menampilkan berbagai satwa dan tanaman edukatif.",
+                ticketPrice: "Rp 80.000 (weekday), Rp 100.000 (weekend)",
+                openingHours: "09:00 - 17:00 (setiap hari)",
+                crowdLevel: "medium",
+                address: "Jl. Oro-Oro Ombo No.9A, Kota Batu, Jawa Timur",
+                rating: 4.3,
+                reviews: "Edukasi lingkungan yang menyenangkan untuk anak-anak."
+            }
+        ];
+
+        // Kategori untuk filter dan rekomendasi
+        const categories = [
+            { id: "wisata alam", name: "Wisata Alam", icon: "fas fa-mountain", color: "#2d8f4d" },
+            { id: "wisata kuliner", name: "Wisata Kuliner", icon: "fas fa-utensils", color: "#ff9a5c" },
+            { id: "wisata edukasi", name: "Wisata Edukasi", icon: "fas fa-graduation-cap", color: "#5cb85c" },
+            { id: "wisata keluarga", name: "Wisata Keluarga", icon: "fas fa-home", color: "#ffd166" },
+            { id: "wisata sejarah", name: "Sejarah & Budaya", icon: "fas fa-landmark", color: "#8b7355" },
+            { id: "agrowisata", name: "Agrowisata", icon: "fas fa-tractor", color: "#90be6d" },
+            { id: "wisata olahraga", name: "Olahraga & Rekreasi", icon: "fas fa-running", color: "#1a5d3e" },
+            { id: "hiburan", name: "Hiburan", icon: "fas fa-theater-masks", color: "#9d4edd" }
+        ];
+
+        // Data pengguna/pembuat website
+        const userData = [
+            {
+                name: "Ahmad Rizki",
+                avatar: "👨‍💻",
+                role: "Programmer & UI Designer",
+                class: "XII IPA 3",
+                school: "SMA Negeri 1 Malang",
+                teamRole: "Mengembangkan kode website, desain UI/UX, dan integrasi peta",
+                email: "ahmad.rizki@example.com"
+            },
+            {
+                name: "Siti Nurhaliza",
+                avatar: "👩‍💻",
+                role: "Data Researcher & Content Writer",
+                class: "XII IPA 3",
+                school: "SMA Negeri 1 Malang",
+                teamRole: "Mengumpulkan data wisata, foto, dan menulis deskripsi",
+                email: "siti.nurhaliza@example.com"
+            },
+            {
+                name: "Budi Santoso",
+                avatar: "👨‍🎨",
+                role: "Graphic Designer & Tester",
+                class: "XII IPA 3",
+                school: "SMA Negeri 1 Malang",
+                teamRole: "Mendesain elemen visual dan melakukan testing website",
+                email: "budi.santoso@example.com"
+            }
+        ];
+
+        // Variabel global
+        let map;
+        let markers = [];
+        let markerCluster;
+        let currentCategory = "all";
+
+        // Inisialisasi peta dengan batasan wilayah
+        function initMap() {
+            // Posisi tengah Malang-Batu
+            const malangCenter = [-7.9666, 112.6326];
+            
+            // Inisialisasi peta Leaflet dengan batasan
+            map = L.map('map', {
+                maxBounds: MALANG_BATU_BOUNDS,
+                maxBoundsViscosity: 1.0
+            }).setView(malangCenter, 12);
+            
+            // Tambahkan tile layer (OpenStreetMap)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Tambahkan batas wilayah dengan garis
+            L.rectangle(MALANG_BATU_BOUNDS, {
+                color: "var(--primary-green)",
+                weight: 2,
+                fillOpacity: 0.05,
+                dashArray: "5, 5"
+            }).addTo(map);
+            
+            // Inisialisasi marker cluster
+            markerCluster = L.markerClusterGroup();
+            
+            // Tambahkan marker untuk setiap tempat wisata
+            addMarkersToMap(tourismData);
+            
+            // Tambahkan marker cluster ke peta
+            map.addLayer(markerCluster);
+            
+            // Setup filter kategori
+            setupCategoryFilter();
+            
+            // Setup pencarian
+            setupSearch();
+            
+            // Setup filter keramaian
+            setupCrowdFilter();
+            
+            // Setup kategori rekomendasi
+            setupRecommendationCategories();
+            
+            // Setup data pengguna
+            setupUserData();
+            
+            // Setup scroll to map button
+            setupScrollToMapButton();
+        }
+        
+        function addMarkersToMap(data) {
+            // Hapus semua marker yang ada
+            markerCluster.clearLayers();
+            markers = [];
+            
+            // Tambahkan marker untuk setiap item data
+            data.forEach(item => {
+                // Tentukan warna marker berdasarkan kategori
+                const category = categories.find(cat => cat.id === item.category);
+                const markerColor = category ? category.color : '#2d8f4d';
+                
+                // Buat ikon kustom
+                const customIcon = L.divIcon({
+                    html: `<div style="background-color: ${markerColor}; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"><i class="fas fa-map-marker-alt"></i></div>`,
+                    className: 'custom-marker',
+                    iconSize: [35, 35],
+                    iconAnchor: [17.5, 35]
+                });
+                
+                // Buat marker
+                const marker = L.marker([item.lat, item.lng], { icon: customIcon });
+                
+                // Tambahkan popup dengan informasi tempat wisata
+                const popupContent = createPopupContent(item);
+                marker.bindPopup(popupContent);
+                
+                // Tambahkan event untuk membuka popup saat marker diklik
+                marker.on('click', function() {
+                    this.openPopup();
+                });
+                
+                // Tambahkan ke cluster
+                markerCluster.addLayer(marker);
+                markers.push({ marker, data: item });
+            });
+        }
+        
+        function createPopupContent(item) {
+            // Tentukan label keramaian
+            let crowdLabel, crowdClass;
+            switch(item.crowdLevel) {
+                case 'low':
+                    crowdLabel = 'Sepi';
+                    crowdClass = 'crowd-low';
+                    break;
+                case 'medium':
+                    crowdLabel = 'Sedang';
+                    crowdClass = 'crowd-medium';
+                    break;
+                case 'high':
+                    crowdLabel = 'Ramai';
+                    crowdClass = 'crowd-high';
+                    break;
+            }
+            
+            // Tentukan bintang rating
+            let ratingStars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.floor(item.rating)) {
+                    ratingStars += '<i class="fas fa-star"></i>';
+                } else if (i === Math.ceil(item.rating) && !Number.isInteger(item.rating)) {
+                    ratingStars += '<i class="fas fa-star-half-alt"></i>';
+                } else {
+                    ratingStars += '<i class="far fa-star"></i>';
+                }
+            }
+            
+            // Buat konten popup
+            return `
+                <div class="popup-content">
+                    <h3 class="popup-title">${item.name}</h3>
+                    <span class="popup-category">${categories.find(cat => cat.id === item.category)?.name || item.category}</span>
+                    <img src="${item.image}" alt="${item.name}" class="popup-image">
+                    <p class="popup-description">${item.description}</p>
+                    <div class="popup-details">
+                        <div class="detail-row">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span><strong>Tiket:</strong> ${item.ticketPrice}</span>
+                        </div>
+                        <div class="detail-row">
+                            <i class="fas fa-clock"></i>
+                            <span><strong>Jam Buka:</strong> ${item.openingHours}</span>
+                        </div>
+                        <div class="detail-row">
+                            <i class="fas fa-users"></i>
+                            <span><strong>Keramaian:</strong></span>
+                            <span class="crowd-level ${crowdClass}">${crowdLabel}</span>
+                        </div>
+                        <div class="detail-row">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span><strong>Alamat:</strong> ${item.address}</span>
+                        </div>
+                    </div>
+                    <div class="popup-rating">
+                        ${ratingStars} <strong>${item.rating}</strong>
+                    </div>
+                    <p style="font-size: 0.85rem; margin-top: 10px; color: #777;"><i>${item.reviews}</i></p>
+                </div>
+            `;
+        }
+        
+        function setupCategoryFilter() {
+            const categoryFilterContainer = document.getElementById('categoryFilter');
+            
+            categories.forEach(category => {
+                const filterOption = document.createElement('div');
+                filterOption.className = 'filter-option';
+                filterOption.innerHTML = `
+                    <input type="checkbox" id="filter-${category.id}" class="category-filter" value="${category.id}" checked>
+                    <label for="filter-${category.id}">${category.name}</label>
+                `;
+                categoryFilterContainer.appendChild(filterOption);
+                
+                // Tambahkan event listener
+                document.getElementById(`filter-${category.id}`).addEventListener('change', filterMarkers);
+            });
+        }
+        
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', filterMarkers);
+        }
+        
+        function setupCrowdFilter() {
+            const crowdFilters = document.querySelectorAll('.crowd-filter');
+            crowdFilters.forEach(filter => {
+                filter.addEventListener('change', filterMarkers);
+            });
+        }
+        
+        function filterMarkers() {
+            // Dapatkan kategori yang dipilih
+            const selectedCategories = Array.from(document.querySelectorAll('.category-filter:checked')).map(cb => cb.value);
+            
+            // Dapatkan tingkat keramaian yang dipilih
+            const selectedCrowdLevels = Array.from(document.querySelectorAll('.crowd-filter:checked')).map(cb => cb.value);
+            
+            // Dapatkan kata kunci pencarian
+            const searchKeyword = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Filter data berdasarkan kriteria
+            const filteredData = tourismData.filter(item => {
+                // Filter berdasarkan kategori
+                if (selectedCategories.length > 0 && !selectedCategories.includes(item.category)) {
+                    return false;
+                }
+                
+                // Filter berdasarkan tingkat keramaian
+                if (selectedCrowdLevels.length > 0 && !selectedCrowdLevels.includes(item.crowdLevel)) {
+                    return false;
+                }
+                
+                // Filter berdasarkan kata kunci pencarian
+                if (searchKeyword && !item.name.toLowerCase().includes(searchKeyword) && 
+                    !item.description.toLowerCase().includes(searchKeyword) &&
+                    !item.address.toLowerCase().includes(searchKeyword)) {
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Perbarui marker di peta
+            addMarkersToMap(filteredData);
+        }
+        
+        function setupRecommendationCategories() {
+            const categoryButtonsContainer = document.querySelector('.category-buttons');
+            
+            // Tombol untuk semua kategori
+            const allButton = document.createElement('button');
+            allButton.className = 'category-btn active';
+            allButton.id = 'category-all';
+            allButton.innerHTML = '<i class="fas fa-globe"></i> Semua Wisata';
+            allButton.addEventListener('click', () => showRecommendationsByCategory('all'));
+            categoryButtonsContainer.appendChild(allButton);
+            
+            // Tombol untuk setiap kategori
+            categories.slice(0, 6).forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'category-btn';
+                button.id = `category-${category.id}`;
+                button.innerHTML = `<i class="${category.icon}"></i> ${category.name}`;
+                button.addEventListener('click', () => showRecommendationsByCategory(category.id));
+                categoryButtonsContainer.appendChild(button);
+            });
+            
+            // Tampilkan semua rekomendasi pertama kali
+            showRecommendationsByCategory('all');
+        }
+        
+        function showRecommendationsByCategory(categoryId) {
+            // Update tombol aktif
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`category-${categoryId}`).classList.add('active');
+            
+            // Filter data berdasarkan kategori
+            let filteredData;
+            if (categoryId === 'all') {
+                filteredData = tourismData;
+            } else {
+                filteredData = tourismData.filter(item => item.category === categoryId);
+            }
+            
+            // Update current category
+            currentCategory = categoryId;
+            
+            // Tampilkan rekomendasi
+            displayRecommendations(filteredData);
+            
+            // Filter marker di peta
+            filterMarkersByCategory(categoryId);
+            
+            // Scroll ke peta
+            setTimeout(() => {
+                document.querySelector('.map-container').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }, 300);
+        }
+        
+        function filterMarkersByCategory(categoryId) {
+            // Dapatkan kategori yang dipilih di sidebar
+            const selectedCategories = Array.from(document.querySelectorAll('.category-filter:checked')).map(cb => cb.value);
+            
+            // Jika kategori dipilih di rekomendasi, update filter di sidebar
+            if (categoryId !== 'all') {
+                // Nonaktifkan semua checkbox di sidebar
+                document.querySelectorAll('.category-filter').forEach(cb => {
+                    cb.checked = false;
+                });
+                
+                // Aktifkan hanya kategori yang dipilih
+                const categoryCheckbox = document.getElementById(`filter-${categoryId}`);
+                if (categoryCheckbox) {
+                    categoryCheckbox.checked = true;
+                }
+            } else {
+                // Jika "Semua" dipilih, aktifkan semua checkbox
+                document.querySelectorAll('.category-filter').forEach(cb => {
+                    cb.checked = true;
+                });
+            }
+            
+            // Trigger filter markers
+            filterMarkers();
+        }
+        
+        function displayRecommendations(data) {
+            const container = document.getElementById('recommendationsContainer');
+            
+            if (data.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; background-color: white; border-radius: 16px; box-shadow: 0 6px 20px var(--shadow);">
+                        <i class="fas fa-search" style="font-size: 3rem; color: var(--light-beige); margin-bottom: 20px;"></i>
+                        <h3 style="color: var(--warm-brown); margin-bottom: 15px;">Tidak ada rekomendasi ditemukan</h3>
+                        <p style="color: var(--warm-brown);">Coba pilih kategori lain atau gunakan kata kunci pencarian yang berbeda.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="recommendations-grid">';
+            
+            data.forEach(item => {
+                // Tentukan label keramaian
+                let crowdLabel, crowdClass;
+                switch(item.crowdLevel) {
+                    case 'low':
+                        crowdLabel = 'Sepi';
+                        crowdClass = 'crowd-low';
+                        break;
+                    case 'medium':
+                        crowdLabel = 'Sedang';
+                        crowdClass = 'crowd-medium';
+                        break;
+                    case 'high':
+                        crowdLabel = 'Ramai';
+                        crowdClass = 'crowd-high';
+                        break;
+                }
+                
+                html += `
+                    <div class="recommendation-card">
+                        <img src="${item.image}" alt="${item.name}" class="card-image">
+                        <div class="card-content">
+                            <h3 class="card-title">${item.name}</h3>
+                            <span class="card-category">${categories.find(cat => cat.id === item.category)?.name || item.category}</span>
+                            <div class="card-details">
+                                <div class="card-detail">
+                                    <i class="fas fa-ticket-alt"></i>
+                                    <span><strong>Tiket:</strong> ${item.ticketPrice}</span>
+                                </div>
+                                <div class="card-detail">
+                                    <i class="fas fa-clock"></i>
+                                    <span><strong>Jam Buka:</strong> ${item.openingHours}</span>
+                                </div>
+                                <div class="card-detail">
+                                    <i class="fas fa-users"></i>
+                                    <span><strong>Keramaian:</strong> <span class="crowd-level ${crowdClass}">${crowdLabel}</span></span>
+                                </div>
+                            </div>
+                            <button class="card-button" onclick="focusOnMapMarker(${item.id})">
+                                <i class="fas fa-map-marker-alt"></i> Lihat di Peta
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function focusOnMapMarker(itemId) {
+            // Cari marker berdasarkan ID
+            const markerItem = markers.find(m => m.data.id === itemId);
+            
+            if (markerItem) {
+                // Buka popup marker
+                markerItem.marker.openPopup();
+                
+                // Zoom dan pan ke marker
+                map.setView(markerItem.marker.getLatLng(), 15);
+                
+                // Highlight marker dengan animasi
+                const markerElement = markerItem.marker.getElement();
+                if (markerElement) {
+                    markerElement.style.transform = 'scale(1.3)';
+                    markerElement.style.transition = 'transform 0.3s ease';
+                    
+                    setTimeout(() => {
+                        markerElement.style.transform = 'scale(1)';
+                    }, 500);
+                }
+            }
+        }
+        
+        function setupUserData() {
+            const container = document.getElementById('userCardsContainer');
+            
+            userData.forEach(user => {
+                const userCard = document.createElement('div');
+                userCard.className = 'user-card';
+                
+                userCard.innerHTML = `
+                    <div class="user-avatar">${user.avatar}</div>
+                    <h3 class="user-name">${user.name}</h3>
+                    <span class="user-role">${user.role}</span>
+                    <div class="user-info">
+                        <div class="user-detail">
+                            <i class="fas fa-user-graduate"></i>
+                            <span><strong>Kelas:</strong> ${user.class}</span>
+                        </div>
+                        <div class="user-detail">
+                            <i class="fas fa-school"></i>
+                            <span><strong>Sekolah:</strong> ${user.school}</span>
+                        </div>
+                        <div class="user-detail">
+                            <i class="fas fa-tasks"></i>
+                            <span><strong>Peran:</strong> ${user.teamRole}</span>
+                        </div>
+                        <div class="user-detail">
+                            <i class="fas fa-envelope"></i>
+                            <span><strong>Email:</strong> ${user.email}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(userCard);
+            });
+        }
+        
+        function setupScrollToMapButton() {
+            const scrollBtn = document.getElementById('scrollToMapBtn');
+            
+            scrollBtn.addEventListener('click', () => {
+                document.querySelector('.map-container').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+            
+            // Tampilkan/t disembunyikan tombol berdasarkan scroll position
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 500) {
+                    scrollBtn.style.display = 'flex';
+                } else {
+                    scrollBtn.style.display = 'none';
+                }
+            });
+        }
+        
+        // Mode gelap/terang
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            
+            // Ubah ikon tombol
+            const icon = themeToggle.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                
+                // Update warna untuk dark mode
+                document.documentElement.style.setProperty('--cream-white', '#1a1a1a');
+                document.documentElement.style.setProperty('--light-beige', '#2d2d2d');
+                document.documentElement.style.setProperty('--warm-brown', '#cccccc');
+            } else {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                
+                // Reset ke warna asli
+                document.documentElement.style.setProperty('--cream-white', '#fef9f3');
+                document.documentElement.style.setProperty('--light-beige', '#f5e6d3');
+                document.documentElement.style.setProperty('--warm-brown', '#8b7355');
+            }
+        });
+        
+        // Inisialisasi peta saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initMap);
+        
+        // Ekspos fungsi ke global scope untuk event handler
+        window.focusOnMapMarker = focusOnMapMarker;
+    </script>
+</body>
+</html>
